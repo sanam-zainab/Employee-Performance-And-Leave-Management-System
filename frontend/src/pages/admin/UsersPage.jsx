@@ -8,6 +8,7 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import PersonOffIcon from '@mui/icons-material/PersonOff';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
+import SearchIcon from '@mui/icons-material/Search';
 
 const emptyForm = {
   name: '', email: '', password: '', role: 'employee',
@@ -27,6 +28,7 @@ export default function UsersPage() {
   const [msg, setMsg]           = useState('');
   const [error, setError]       = useState('');
   const [saving, setSaving]     = useState(false);
+  const [search, setSearch]     = useState('');
 
   const fetchUsers = async () => {
     try {
@@ -100,6 +102,16 @@ export default function UsersPage() {
 
   if (loading) return <CircularProgress sx={{ m: 4 }} />;
 
+  const filtered = users.filter(u => {
+    const q = search.toLowerCase();
+    return (
+      u.name.toLowerCase().includes(q) ||
+      u.email.toLowerCase().includes(q) ||
+      (u.department || '').toLowerCase().includes(q) ||
+      u.role.toLowerCase().includes(q)
+    );
+  });
+
   return (
     <Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
@@ -111,6 +123,16 @@ export default function UsersPage() {
 
       {msg && <Alert severity="success" onClose={() => setMsg('')} sx={{ mb: 2 }}>{msg}</Alert>}
       {error && !open && <Alert severity="error" onClose={() => setError('')} sx={{ mb: 2 }}>{error}</Alert>}
+
+      <TextField
+        placeholder="Search by name, email, department, or role..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        fullWidth
+        size="small"
+        sx={{ mb: 2 }}
+        InputProps={{ startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} /> }}
+      />
 
       <Card sx={{ borderRadius: 3, boxShadow: 2 }}>
         <TableContainer>
@@ -128,7 +150,7 @@ export default function UsersPage() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {users.map(user => (
+              {filtered.map(user => (
                 <TableRow key={user._id} hover>
                   <TableCell>{user.name}</TableCell>
                   <TableCell>{user.email}</TableCell>
@@ -160,10 +182,10 @@ export default function UsersPage() {
                   </TableCell>
                 </TableRow>
               ))}
-              {users.length === 0 && (
+              {filtered.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={8} align="center" sx={{ py: 4, color: 'text.secondary' }}>
-                    No employees yet. Click "Add Employee" to get started.
+                    {search ? 'No employees match your search.' : 'No employees yet. Click "Add Employee" to get started.'}
                   </TableCell>
                 </TableRow>
               )}

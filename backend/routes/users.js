@@ -1,6 +1,6 @@
 const express = require('express');
 const router  = express.Router();
-const { getUsers, getUserById, createUser, updateUser, deleteUser } = require('../controllers/userController');
+const { getUsers, getUserById, createUser, updateUser, patchUser, deleteUser } = require('../controllers/userController');
 const { protect, authorize } = require('../middleware/auth');
 
 router.use(protect); // All routes below require login
@@ -12,6 +12,7 @@ router.route('/')
 router.route('/:id')
   .get(authorize('admin', 'manager'), getUserById)
   .put(authorize('admin'), updateUser)
+  .patch(authorize('admin'), patchUser)
   .delete(authorize('admin'), deleteUser);
 
 module.exports = router;

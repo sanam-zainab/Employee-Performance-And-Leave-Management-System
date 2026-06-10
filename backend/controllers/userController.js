@@ -48,7 +48,7 @@ const createUser = async (req, res) => {
     if (exists) return res.status(400).json({ message: 'Email already exists' });
 
     const user = await User.create({ name, email, password, role, department, designation, managerId });
-    res.status(201).json({ ...user.toObject(), password: undefined });
+    res.status(201).json({ message: 'Record created successfully', user: { ...user.toObject(), password: undefined } });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -65,10 +65,38 @@ const updateUser = async (req, res) => {
       runValidators: true,
     }).select('-password');
 
-    if (!user) return res.status(404).json({ message: 'User not found' });
-    res.json(user);
+    if (!user) return res.status(404).json({ message: 'Record not found' });
+    res.json({ message: 'Record updated successfully', user });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'Something went wrong. Please try again later.' });
+  }
+};
+
+// @desc    Partially update user (PATCH — only specific fields)
+// @route   PATCH /api/users/:id
+// @access  Admin
+const patchUser = async (req, res) => {
+  try {
+    const allowed = ['department', 'designation', 'managerId', 'leaveBalance', 'isActive'];
+    const updates = {};
+
+    for (const key of allowed) {
+      if (req.body[key] !== undefined) updates[key] = req.body[key];
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ message: 'Invalid input data. No valid fields to update.' });
+    }
+
+    const user = await User.findByIdAndUpdate(req.params.id, updates, {
+      new: true,
+      runValidators: true,
+    }).select('-password');
+
+    if (!user) return res.status(404).json({ message: 'Record not found' });
+    res.json({ message: 'Record updated successfully', user });
+  } catch (error) {
+    res.status(500).json({ message: 'Something went wrong. Please try again later.' });
   }
 };
 
@@ -82,11 +110,11 @@ const deleteUser = async (req, res) => {
       { isActive: false },
       { new: true }
     );
-    if (!user) return res.status(404).json({ message: 'User not found' });
-    res.json({ message: 'User deactivated successfully' });
+    if (!user) return res.status(404).json({ message: 'Record not found' });
+    res.json({ message: 'Record deactivated successfully' });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
 
-module.exports = { getUsers, getUserById, createUser, updateUser, deleteUser };
+module.exports = { getUsers, getUserById, createUser, updateUser, patchUser, deleteUser };
