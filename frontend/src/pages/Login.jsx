@@ -37,7 +37,11 @@ export default function Login() {
       await login(form.email, form.password);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed. Check credentials.');
+      if (!err.response) {
+        setError('Cannot reach backend. Make sure backend is running on port 5000 (npm run dev).');
+      } else {
+        setError(err.response?.data?.message || 'Login failed. Check credentials.');
+      }
     } finally {
       setLoading(false);
     }

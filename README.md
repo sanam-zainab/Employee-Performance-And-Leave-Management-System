@@ -70,7 +70,6 @@ EPLMS/
 │
 ├── docs/
 │   └── EPLMS-Postman-Collection.json  → API testing collection
-├── netlify.toml         → Frontend deployment config
 └── README.md
 ```
 
@@ -241,28 +240,6 @@ Authorization: Bearer YOUR_TOKEN
 Body: { "department": "Human Resources" }
 Response: { "message": "Record updated successfully", "user": {...} }
 ```
-
----
-
-## 🌐 Deployment (Online)
-
-### Backend — Render
-1. Push code to GitHub
-2. [render.com](https://render.com) → New Web Service → connect repo
-3. Root Directory: `backend` | Build: `npm install` | Start: `npm start`
-4. Add env vars: `MONGO_URL`, `JWT_SECRET`, `JWT_EXPIRE`, `CLIENT_URL`
-
-### Frontend — Netlify
-1. [netlify.com](https://netlify.com) → Import from Git
-2. Build command: `npm run build` | Publish: `frontend/build`
-3. Base directory: `frontend`
-4. Env: `REACT_APP_BASE_URL=https://your-api.onrender.com/api`
-5. `netlify.toml` is included for SPA routing
-
-### After deployment
-- Set `CLIENT_URL` on Render to your Netlify URL
-- Create admin on live API via register endpoint
-- Test login on live frontend
 
 ---
 

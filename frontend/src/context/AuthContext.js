@@ -3,8 +3,10 @@ import axios from 'axios';
 
 const AuthContext = createContext();
 
-// Base URL from env
-const API = axios.create({ baseURL: process.env.REACT_APP_BASE_URL });
+// In dev, /api is proxied to http://localhost:5000 (see package.json "proxy")
+const API = axios.create({
+  baseURL: process.env.REACT_APP_BASE_URL || '/api',
+});
 
 // Attach token to every request automatically
 API.interceptors.request.use((config) => {
